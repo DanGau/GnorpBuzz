@@ -51,3 +51,12 @@ session-end if game files were edited without build + screenshot evidence.
 
 Read `docs/agent-first/principles.md` for the philosophy this repo is built on, and
 `docs/game-design.md` for what we're actually building.
+
+## No code comments
+
+Code is the source of truth for all things. Don't write comments, and remove any you find.
+
+- **Why:** comments are a liability for agents. Nothing checks them, so they drift from the code, and an agent that trusts a stale one gets it wrong. They also cost tokens every time a file is read.
+- **Instead:** say it in the code, with clear names, named constants, types, assertions and tests.
+- **Allowed:** only comments that a tool or the program reads (shebangs, `@ts-expect-error`, needed lint suppressions) and licence notices.
+- **Check:** `npm run lint` in `app/` fails on new comments.
