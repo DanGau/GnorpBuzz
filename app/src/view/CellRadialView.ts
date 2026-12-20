@@ -16,10 +16,6 @@ export interface CellRadialCallbacks {
   onAssignCell: (q: number, r: number, role: CellRole) => void;
 }
 
-// World-space radial menu for hex cells — a Subnautica-style branching
-// selector that fans option bubbles outward from the selected cell along
-// the cell's outward normal (cell → comb-center).
-
 const OVERLAY_ALPHA = 0.55;
 const OVERLAY_EXTENT = 6000;
 
@@ -43,8 +39,6 @@ export class CellRadialView {
 
     this.menu = new RadialMenu({
       hexSize: WORLD.HEX_SIZE,
-      // Wider spread now that we have 5 worker options — keeps the bubbles
-      // from overlapping at the far end of the fan.
       spreadDeg: 140,
       radiusFactor: 3.2,
     });
@@ -157,7 +151,6 @@ function configureMenu(
     return opts;
   }
 
-  // Filled cell — no actions; cell visuals already convey role + synergy.
   return [];
 }
 

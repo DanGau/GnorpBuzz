@@ -2,10 +2,6 @@ import type { Game } from '../game/Game';
 import { artifactForTier, digSiteHpPct, ARTIFACTS } from '../sim/state';
 import { WORLD } from '../world/layout';
 
-// Compact progress panel anchored above the dig site. Visible only when the
-// player selects the dig site. Shows site tier + HP bar + a teaser of the
-// artifact being uncovered + a tally of revealed artifacts.
-
 export class ArtifactProgress {
   readonly el: HTMLDivElement;
   private statusEl: HTMLDivElement;
@@ -34,8 +30,6 @@ export class ArtifactProgress {
     const selected = this.game.selectedId === 'dig-site';
     this.el.classList.toggle('hidden', !selected);
 
-    // Anchor above the boulder in screen space — recomputed each frame so
-    // it tracks the camera as it pans/zooms.
     const above = this.game.renderer.worldToScreen(
       WORLD.DIG_SITE.x,
       WORLD.DIG_SITE.y - WORLD.DIG_SITE_RADIUS - 40,

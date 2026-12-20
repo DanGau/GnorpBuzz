@@ -1,14 +1,6 @@
 #!/usr/bin/env node
 'use strict';
 
-/* /launch — start Vite + open real Chrome maximized on primary monitor.
- *
- * Designed to be mechanical: one command, no flags, just runs.
- *   node .claude/skills/launch/launch.cjs
- *
- * Output: a single JSON line on stdout describing what happened.
- */
-
 const { execSync, spawn } = require('child_process');
 const fs   = require('fs');
 const path = require('path');
@@ -64,9 +56,6 @@ async function ensureDevServer() {
   throw new Error(`Dev server did not become ready on :${DEV_PORT} after 60 s`);
 }
 
-// Try real Chrome first (so the user gets a normal browser to play in), then Edge,
-// then Playwright's bundled Chromium as a last resort. Headless Chromium *shells*
-// are skipped — the user wants a window they can interact with.
 function findChrome() {
   if (IS_WIN) {
     const candidates = [
@@ -78,7 +67,6 @@ function findChrome() {
     ];
     for (const bin of candidates) if (fs.existsSync(bin)) return bin;
 
-    // Playwright's full chromium (not the headless shell) as a fallback.
     const cache = path.join(os.homedir(), 'AppData', 'Local', 'ms-playwright');
     if (fs.existsSync(cache)) {
       const dirs = fs.readdirSync(cache)
@@ -93,7 +81,6 @@ function findChrome() {
     return null;
   }
 
-  // macOS / Linux fallback (the user is on Windows, but keep this portable).
   const macChrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   if (fs.existsSync(macChrome)) return macChrome;
   for (const n of ['google-chrome-stable', 'google-chrome', 'chromium', 'chromium-browser']) {
@@ -102,8 +89,6 @@ function findChrome() {
   return null;
 }
 
-// On Windows, ask the OS for the primary monitor's working area so the window lands
-// on the right display. Fallback: (0, 0) which is conventionally the primary monitor.
 function primaryMonitorRect() {
   if (!IS_WIN) return { x: 0, y: 0, w: 1600, h: 900 };
   try {
@@ -123,8 +108,6 @@ function primaryMonitorRect() {
 
 function launchChrome(bin, url) {
   const rect = primaryMonitorRect();
-  // A dedicated user-data-dir keeps this window separate from the user's normal Chrome
-  // profile (extensions, signed-in tabs, etc.) and from the headless game-eyes profile.
   const userData = path.join(os.tmpdir(), 'gnorpbuzz-play-profile');
 
   const args = [

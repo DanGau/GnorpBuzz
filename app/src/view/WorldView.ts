@@ -1,9 +1,6 @@
 import { Container, Graphics } from 'pixi.js';
 import { WORLD } from '../world/layout';
 
-// Static background: sky gradient bands, stars, meadow base.
-// Drawn once at construction. The goal flower lives in FlowerView.
-
 export class WorldView {
   readonly container: Container;
   private bg: Graphics;
@@ -19,19 +16,14 @@ export class WorldView {
     const g = this.bg;
     g.clear();
 
-    // Stars band (very dark blue-black at top)
     g.rect(0, 0, WORLD.WIDTH, WORLD.SKY_Y).fill(0x0a0e1a);
 
-    // Sky band (medium blue)
     g.rect(0, WORLD.SKY_Y, WORLD.WIDTH, WORLD.MEADOW_Y - WORLD.SKY_Y).fill(0x4a7ab0);
 
-    // Sky-to-meadow horizon glow
     g.rect(0, WORLD.MEADOW_Y - 20, WORLD.WIDTH, 20).fill(0xf2c879);
 
-    // Meadow band (green)
     g.rect(0, WORLD.MEADOW_Y, WORLD.WIDTH, WORLD.HEIGHT - WORLD.MEADOW_Y).fill(0x4d8b3a);
 
-    // Stars — pseudo-random distribution via xorshift-ish hash
     let seed = 0x9e3779b9;
     const rand = () => {
       seed ^= seed << 13;

@@ -25,9 +25,6 @@ export class ResourceBar {
   constructor(private game: Game) {
     this.el = document.createElement('div');
     this.el.className = 'resource-bar panel';
-    // All three pools are capped. The three buildings around the hive
-    // (Pollen Silo, Honey Jar, Wax Block) are the visual gauges; this bar
-    // is the precise numeric readout.
     this.el.innerHTML = `
       <span class="icon">🌼</span>
       <span><span class="pollen">0</span>/<span class="pollen-cap">20</span> pollen</span>

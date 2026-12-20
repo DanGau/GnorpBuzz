@@ -1,6 +1,3 @@
-// Tiny event emitter for state-change notifications. UI widgets that need
-// event-driven updates subscribe; Pixi views just read state every frame.
-
 export type ChangeListener = () => void;
 
 export class Observer {

@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "lint": "node check-comments.mjs",
+    "build": "npm run lint && tsc && vite build",
     "preview": "vite preview",
     "test": "vitest",
     "test:run": "vitest run"

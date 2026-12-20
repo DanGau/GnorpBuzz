@@ -1,13 +1,5 @@
 import { Container, Graphics, Text, type TextStyleOptions } from 'pixi.js';
 
-// A Subnautica-style branching radial menu rendered in Pixi. Hex-shaped
-// option bubbles fan out from an anchor (a hive cell) along an outward
-// direction, on a short arc. Selecting an option fires its callback.
-//
-// Lives in world space — caller adds `container` to whichever parent matches
-// its desired coordinate frame, then drives `open` / `refresh` / `close`
-// every frame. `update(dtMs)` animates the open/close transition.
-
 export interface RadialOption {
   id: string;
   title: string;
@@ -30,8 +22,6 @@ interface Item {
   hex: Graphics;
   glyph: Text;
   title: Text;
-  // Cost badge — a small circular chip docked to the lower-right corner of
-  // the hex with the cost text inside. Optional: hidden when no detail set.
   badge: Container;
   badgeGfx: Graphics;
   badgeText: Text;
@@ -43,10 +33,6 @@ interface Item {
 }
 
 const ANIM_MS = 220;
-// Text lives in world space and gets scaled up ~5x by the hive camera. We
-// rasterize fonts at SUPERSAMPLE× the world-unit size, then scale the Text
-// node down by 1/SUPERSAMPLE so the final on-screen size is unchanged but
-// the texture has plenty of pixels to remain crisp.
 const TEXT_SUPERSAMPLE = 6;
 
 export class RadialMenu {
@@ -73,9 +59,6 @@ export class RadialMenu {
     this.container.eventMode = 'static';
   }
 
-  // Configure or update the menu. If the option ids match the current set,
-  // labels/enabled state are refreshed in place without recreating sprites.
-  // Otherwise the sprites are rebuilt and the open animation restarts.
   show(
     anchor: { x: number; y: number },
     outward: { x: number; y: number },
@@ -117,7 +100,6 @@ export class RadialMenu {
       return;
     }
     if (this.state !== 'closing') {
-      // Reverse from current animation progress so closing feels symmetric.
       this.animMs = ANIM_MS - this.animMs;
       this.state = 'closing';
     }
@@ -135,7 +117,6 @@ export class RadialMenu {
       const id = this.order[i];
       const item = this.items.get(id);
       if (!item) continue;
-      // Stagger each child slightly so the fan blooms outward.
       const delay = i * 0.06;
       const localT = clamp((t - delay) / Math.max(0.0001, 1 - delay), 0, 1);
       const localP = opening ? easeOutBack(localT) : 1 - easeInCubic(t);
@@ -202,21 +183,16 @@ export class RadialMenu {
     const c = new Container();
     c.eventMode = 'static';
     const hex = new Graphics();
-    // Glyph in the upper half of the hex, label in the lower half — both
-    // live INSIDE the bubble so the option reads as one unit.
     const glyph = makeCrispText(opt.glyph ?? '', itemGlyphStyle(this.opts.hexSize));
     glyph.y = -this.opts.hexSize * 0.4;
     const title = makeCrispText(opt.title, itemTitleStyle(this.opts.hexSize));
     title.y = this.opts.hexSize * 0.8;
-    // Cost badge — circular chip in the lower-right corner of the hex.
     const badge = new Container();
     const badgeGfx = new Graphics();
     const badgeText = makeCrispText('', itemDetailStyle(this.opts.hexSize));
     badge.addChild(badgeGfx, badgeText);
-    // Center the badge exactly ON the upper-right vertex of the pointy-top
-    // hex — the corner pierces the badge for a "notification chip" feel.
     const hexOuter = this.opts.hexSize * 1.95;
-    const cornerAngle = -Math.PI / 6; // upper-right vertex of a pointy-top hex
+    const cornerAngle = -Math.PI / 6;
     badge.x = Math.cos(cornerAngle) * hexOuter;
     badge.y = Math.sin(cornerAngle) * hexOuter;
     c.addChild(hex, glyph, title, badge);
@@ -248,8 +224,6 @@ export class RadialMenu {
     if (n === 0) return;
     const radius = this.opts.hexSize * this.opts.radiusFactor;
     const spread = (this.opts.spreadDeg * Math.PI) / 180;
-    // Angle of the outward direction in standard math (y up). dirY points
-    // down in screen space, so atan2 is fine — we're rotating around z.
     const baseAngle = Math.atan2(this.dirY, this.dirX);
     const step = n === 1 ? 0 : spread / (n - 1);
     const start = baseAngle - spread / 2;
@@ -266,15 +240,11 @@ export class RadialMenu {
     const g = item.badgeGfx;
     g.clear();
     if (!item.badge.visible) return;
-    // Pad the circle to fit the text — costs can be "FREE", "12", etc.
     const padX = this.opts.hexSize * 0.12;
     const padY = this.opts.hexSize * 0.06;
     const tw = item.badgeText.width;
     const th = item.badgeText.height;
     const radius = Math.max(this.opts.hexSize * 0.35, Math.hypot(tw / 2 + padX, th / 2 + padY));
-    // Affordability color shift: warm gold when the player can afford it,
-    // muted gray when not. The hex bubble itself also dims (alpha) so the
-    // badge is a redundant cue.
     const fill = item.enabled ? 0xf5d166 : 0x6a5634;
     const stroke = item.enabled ? 0x6e4a16 : 0x2a2012;
     g.circle(0, 0, radius)
@@ -297,7 +267,6 @@ export class RadialMenu {
       width: stroke,
       alpha: 0.9,
     });
-    // Hit area = the outer hex polygon.
     g.hitArea = { contains: (x, y) => pointInHex(x, y, size) };
   }
 }
@@ -312,8 +281,6 @@ function hexPoints(size: number): number[] {
 }
 
 function pointInHex(x: number, y: number, size: number): boolean {
-  // Pointy-top hex: inscribed circle radius is size * sqrt(3)/2 along the
-  // flat axes. Cheap conservative test using axis-aligned bounds + slope.
   const qx = Math.abs(x);
   const qy = Math.abs(y);
   if (qy > size) return false;
@@ -336,9 +303,6 @@ function easeInCubic(t: number): number {
   return t * t * t;
 }
 
-// Build a Text whose texture is rasterized at SUPERSAMPLE×, then scale the
-// node back down so its visual size matches the requested world-unit font
-// size — but with a high-res texture so the camera's upscaling stays crisp.
 function makeCrispText(
   text: string,
   style: TextStyleOptions,
@@ -360,8 +324,6 @@ function itemGlyphStyle(hexSize: number): TextStyleOptions {
   };
 }
 
-// In-hex role label — sits over the colored hex fill so we use a dark
-// font for contrast against the gold/red bubble.
 function itemTitleStyle(hexSize: number): TextStyleOptions {
   return {
     fontFamily: 'system-ui, sans-serif',
@@ -372,8 +334,6 @@ function itemTitleStyle(hexSize: number): TextStyleOptions {
   };
 }
 
-// Cost badge text — sits inside the gold circular badge, so use a dark
-// fill for contrast.
 function itemDetailStyle(hexSize: number): TextStyleOptions {
   return {
     fontFamily: 'system-ui, sans-serif',

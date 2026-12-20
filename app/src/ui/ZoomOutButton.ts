@@ -1,8 +1,5 @@
 import type { Game } from '../game/Game';
 
-// A persistent escape hatch from the zoomed-in hive view. Shown only while
-// the camera is focused on the hive; clicking it (or pressing Esc, or
-// clicking empty space) returns to the wide overview.
 export class ZoomOutButton {
   readonly el: HTMLButtonElement;
 

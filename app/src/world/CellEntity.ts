@@ -1,10 +1,6 @@
 import { Bee } from './Bee';
 import type { CellRole } from '../sim/state';
 
-// Positioned representation of a single filled hive cell. Each cell holds
-// exactly one worker's worth of output — a persistent bee (Forager, Honey
-// Worker, Wax Worker, or Cantor) spawned when the cell is created.
-
 export class CellEntity {
   q: number;
   r: number;

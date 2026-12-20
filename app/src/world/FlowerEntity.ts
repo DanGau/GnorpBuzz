@@ -1,6 +1,3 @@
-// Decorative meadow flower with a stable id matching sim state. Position is
-// fixed by layout. Visual state (bloom / partial / wilted) is read from sim.
-
 export class FlowerEntity {
   id: string;
   x: number;

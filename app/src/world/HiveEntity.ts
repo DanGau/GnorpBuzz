@@ -4,11 +4,6 @@ import type { HiveData } from '../sim/state';
 import { isWorkerCell } from '../sim/state';
 import { hexToWorld } from './layout';
 
-// World-side representation of the Hive: the honeycomb. Holds a CellEntity
-// for every filled (worker) cell in the sim. Reconciled each tick — when the
-// player assigns, clears, or reassigns a cell, the comb adjusts its set of
-// CellEntities to match.
-
 function cellKey(q: number, r: number): string {
   return `${q},${r}`;
 }

@@ -15,20 +15,8 @@ const CURRENCY_GLYPH: Record<Currency, string> = {
   fertilizer: '🌿',
 };
 
-// Contextual upgrade panel anchored to a world object. Clicking a resource
-// building opens this panel showing that role's upgrades:
-//   Pollen Silo  → forager
-//   Honey Jar    → cantor
-//   Wax Block    → wax-worker
-//
-// A wooden notice-board: a vertical column of upgrade rows, each with a
-// glyph, name, tier pips, and a wax cost button. Lives in world space,
-// anchored just below the clicked object. (This replaces the old
-// underground ChamberRadialView — same visual vocabulary, no dig gate.)
-
 export interface UpgradePanelCallbacks {
   onBuyUpgrade: (id: UpgradeId) => void;
-  // Click outside the panel (on the dim backdrop) closes it.
   onDismissBackdrop: () => void;
 }
 
@@ -107,7 +95,6 @@ export class UpgradePanelView {
   private hoveredUpgrade: UpgradeId | null = null;
   private tooltipAlpha = 0;
   private targetTooltipAlpha = 0;
-  // Anchor world position of the currently-open panel's object.
   private anchor: { x: number; y: number } = { x: 0, y: 0 };
 
   constructor(private callbacks: UpgradePanelCallbacks) {
@@ -207,7 +194,6 @@ export class UpgradePanelView {
   private rebuildPanel(state: GameState, role: UpgradeRole): void {
     this.destroyPanel();
     const upgrades = upgradesForRole(role);
-    // Anchor the panel just below the clicked object, centered on it.
     const anchorX = this.anchor.x - PANEL_W / 2;
     const anchorY = this.anchor.y + 26;
 
@@ -526,7 +512,6 @@ export class UpgradePanelView {
     const caret = this.tooltip.caret;
     caret.clear();
     if (caretSuppressed) {
-      // no caret
     } else if (useRight) {
       caret.poly([0, totalH / 2 - 6, -6, totalH / 2, 0, totalH / 2 + 6])
         .fill({ color: 0x1a1408, alpha: 0.95 });

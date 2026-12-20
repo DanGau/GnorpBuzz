@@ -44,7 +44,6 @@ export class BeeView {
         sprite.bee = bee;
       }
 
-      // Visual arc — bow position perpendicular to the travel line.
       const startDx = bee.targetX - bee.flightStartX;
       const startDy = bee.targetY - bee.flightStartY;
       const flightDist = Math.hypot(startDx, startDy);
@@ -114,10 +113,6 @@ export class BeeView {
         (1 + stretchY) * flap * windupSquash,
       );
       sprite.carry.rotation = 0;
-      // Carry punch-in — after the bee plucks a drop, the carry sprite
-      // pops in with an easeOutBack envelope so the payload arrives
-      // with weight rather than snapping into existence. `carryFlashMs`
-      // counts down from CARRY_FLASH_DURATION_MS to 0.
       let carryScale = 1;
       if (bee.carryFlashMs > 0) {
         const t = 1 - bee.carryFlashMs / 220;
@@ -135,19 +130,17 @@ export class BeeView {
   private drawBee(g: Graphics, role: BeeRole): void {
     g.clear();
     let bodyColor: number;
-    if (role === 'honey-worker') bodyColor = 0xf0a040; // warm amber
-    else if (role === 'wax-worker') bodyColor = 0xf0e0a8; // pale cream
-    else if (role === 'cantor') bodyColor = 0x9a7adf; // arcane purple
-    else bodyColor = 0xffd23f; // forager
+    if (role === 'honey-worker') bodyColor = 0xf0a040;
+    else if (role === 'wax-worker') bodyColor = 0xf0e0a8;
+    else if (role === 'cantor') bodyColor = 0x9a7adf;
+    else bodyColor = 0xffd23f;
     g.ellipse(0, 0, 7, 5).fill(bodyColor);
-    // Stripes — black for the mundane castes, deep purple for the cantor.
     const stripeColor = role === 'cantor' ? 0x3a1a78 : 0x222222;
     g.rect(-4, -2, 2.5, 4).fill(stripeColor);
     g.rect(1.5, -2, 2.5, 4).fill(stripeColor);
     g.ellipse(-2, -4, 4, 2.5).fill({ color: 0xffffff, alpha: 0.6 });
     g.ellipse(2, -4, 4, 2.5).fill({ color: 0xffffff, alpha: 0.6 });
     if (role === 'cantor') {
-      // Pointy wizard hat sitting on the bee's head.
       g.poly([-2.6, -5, 2.6, -5, 0, -10.5]).fill(0x3a1a78).stroke({ color: 0xfff2cf, width: 0.6, alpha: 0.5 });
       g.circle(0, -10.5, 0.8).fill(0xfff2cf);
     }
@@ -164,12 +157,6 @@ export class BeeView {
     g.clear();
     if (carrying === 'none') return;
     if (carrying === 'pollen') {
-      // Each unit of pollen the bee is hauling is drawn as a literal
-      // grain — a forager returning with 5 looks like a small clutch
-      // strapped under the body, a wax-worker hauling 3 is visibly less
-      // than that, and a honey-worker with 1 is a single dot. Slots are
-      // packed in a small triangle so the cluster reads as one bundle
-      // rather than a row of unrelated dots.
       const n = Math.max(1, Math.min(8, amount));
       const slots = pollenCarrySlots(n);
       for (const s of slots) {
@@ -182,9 +169,6 @@ export class BeeView {
       return;
     }
     if (carrying === 'seed') {
-      // Tier-tinted teardrop slung below the bee; matches the colors in
-      // RockDropView so a hauling forager visibly carries "the same seed
-      // that fell off the rock". Sized to the 1.7× pile-drop scale.
       const tint = seedTier === 3 ? 0xc89a2a : seedTier === 2 ? 0x6a8a2a : 0x5a3a14;
       const glint = seedTier === 3 ? 0xffe890 : seedTier === 2 ? 0xb8d860 : 0x8a6a2a;
       g.ellipse(0, 6, 4.4, 5.4).fill(tint);
@@ -201,13 +185,8 @@ export class BeeView {
   }
 }
 
-// Cluster layout for the carry sprite — a small triangular bundle that
-// scales gracefully up to 8 grains. Beyond 8 we'd want a different
-// visual; for now amounts are bounded by recipe sizes.
 function pollenCarrySlots(n: number): { x: number; y: number }[] {
-  const r = 1.7; // inter-grain spacing
-  // Layouts hand-tuned for small n so the cluster sits centered under
-  // the bee body and reads cleanly.
+  const r = 1.7;
   switch (n) {
     case 1:
       return [{ x: 0, y: 0 }];
@@ -238,7 +217,6 @@ function pollenCarrySlots(n: number): { x: number; y: number }[] {
         { x: r * 0.6, y: -r * 0.6 },
       ];
     default: {
-      // Generic ring + center fallback for 6-8.
       const out: { x: number; y: number }[] = [{ x: 0, y: 0 }];
       const ring = n - 1;
       for (let i = 0; i < ring; i++) {

@@ -1,36 +1,11 @@
 #!/usr/bin/env node
 'use strict';
 
-/*  game-eyes  —  Visual verification & game interaction via raw CDP
- *
- *  Usage:
- *    node eye.cjs start                      Pre-warm Chrome + dev server
- *    node eye.cjs stop [--all]               Kill Chrome (--all = also dev server)
- *    node eye.cjs status                     What's running?
- *    node eye.cjs screenshot <name>          One screenshot
- *    node eye.cjs debug <cmd> [args...]      One window.debug command
- *    node eye.cjs click <x> <y>              Click viewport coords
- *    node eye.cjs key <key>                  Press key (Enter, Escape, a, …)
- *    node eye.cjs eval <expression>          Evaluate JS in game context
- *    node eye.cjs step [n] [name]            Pause + step n ticks + render + screenshot
- *    node eye.cjs step-sequence [tps] [n]    Step n times (tps ticks each), screenshot all
- *    node eye.cjs step-until <expr> [tps] [max]  Step until JS expr is truthy
- *    node eye.cjs play [file | -]            Execute JSON playbook
- *    node eye.cjs verify-quick               Load game + screenshot
- *
- *  Every command auto-starts Chrome & dev server if needed.
- *  All output is JSON on stdout.  Progress goes to stderr.
- */
-
 const { execSync, spawn } = require('child_process');
 const fs   = require('fs');
 const path = require('path');
 const http = require('http');
 const os   = require('os');
-
-/* ================================================================
-   1. DEPENDENCIES
-   ================================================================ */
 
 let WebSocket;
 try {
@@ -45,11 +20,6 @@ try {
   WebSocket = require('ws');
 }
 
-/* ================================================================
-   2. CONFIGURATION
-   ================================================================ */
-
-/** Walk up from __dirname until we find app/package.json */
 function findApp() {
   let d = path.resolve(__dirname);
   for (let i = 0; i < 10; i++) {
@@ -73,10 +43,6 @@ const VH          = 900;
 const IS_WIN      = process.platform === 'win32';
 
 const log = msg => process.stderr.write(`[eye] ${msg}\n`);
-
-/* ================================================================
-   3. TINY HELPERS
-   ================================================================ */
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -110,20 +76,11 @@ function gitInfo() {
 
 function tsLabel() { return new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19); }
 
-/* ================================================================
-   4. SESSION FILE
-   ================================================================ */
-
 function sessionLoad()       { try { return JSON.parse(fs.readFileSync(SESSION_F, 'utf8')); } catch { return {}; } }
 function sessionSave(patch)  { fs.writeFileSync(SESSION_F, JSON.stringify({ ...sessionLoad(), ...patch }, null, 2)); }
 function sessionClear()      { try { fs.unlinkSync(SESSION_F); } catch {} }
 
-/* ================================================================
-   5. CHROME MANAGEMENT
-   ================================================================ */
-
 function findChromeBinary() {
-  // Playwright-managed Chromium
   const cacheDir = IS_WIN
     ? path.join(os.homedir(), 'AppData', 'Local', 'ms-playwright')
     : path.join(os.homedir(), '.cache', 'ms-playwright');
@@ -147,7 +104,6 @@ function findChromeBinary() {
     }
   }
 
-  // System installs
   if (IS_WIN) {
     const winCandidates = [
       'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
@@ -203,10 +159,6 @@ async function ensureChrome() {
   throw new Error('Chrome failed to start — CDP port not open after 12 s');
 }
 
-/* ================================================================
-   6. DEV SERVER
-   ================================================================ */
-
 async function ensureDevServer() {
   if (await portOpen(DEV_PORT)) { log(`Dev server already on :${DEV_PORT}`); return; }
 
@@ -229,10 +181,6 @@ async function ensureDevServer() {
   }
   throw new Error('Dev server not ready after 60 s');
 }
-
-/* ================================================================
-   7. CDP CLIENT
-   ================================================================ */
 
 class CDP {
   constructor() { this.ws = null; this.seq = 0; this.pending = new Map(); }
@@ -382,10 +330,6 @@ class CDP {
   }
 }
 
-/* ================================================================
-   8. KEY MAPPING
-   ================================================================ */
-
 const KEY_CODES = {
   Enter:13, Tab:9, Escape:27, Space:32, Backspace:8, Delete:46,
   ArrowUp:38, ArrowDown:40, ArrowLeft:37, ArrowRight:39,
@@ -405,10 +349,6 @@ function keyInfo(key) {
   }
   return { key, code: key, keyCode: 0, text: '' };
 }
-
-/* ================================================================
-   9. SCREENSHOT ARCHIVE
-   ================================================================ */
 
 let _archiveDir = null;
 let _shotIdx    = 0;
@@ -446,10 +386,6 @@ function writeManifest(logArr, shots, dur) {
   fs.writeFileSync(path.join(_archiveDir, 'session.json'), JSON.stringify(manifest, null, 2));
 }
 
-/* ================================================================
-   10. GAME BOOT
-   ================================================================ */
-
 async function bootGame(cdp) {
   await cdp.setViewport();
 
@@ -479,10 +415,6 @@ async function bootGame(cdp) {
 
   log('Game ready');
 }
-
-/* ================================================================
-   11. ACTION HANDLERS
-   ================================================================ */
 
 async function runAction(cdp, a) {
   switch (a.action) {
@@ -562,10 +494,6 @@ async function runAction(cdp, a) {
   }
 }
 
-/* ================================================================
-   12. PLAYBOOK RUNNER
-   ================================================================ */
-
 async function runPlaybook(actions) {
   const t0 = Date.now();
   const logArr = [], shots = [], results = [];
@@ -616,10 +544,6 @@ async function runPlaybook(actions) {
   return { ok: true, log: logArr, screenshots: shots, results, duration_ms: dur, session: _archiveDir };
 }
 
-/* ================================================================
-   13. CLI COMMANDS
-   ================================================================ */
-
 async function cmdStart() {
   await ensureDevServer();
   await ensureChrome();
@@ -662,10 +586,6 @@ async function cmdStatus() {
   };
 }
 
-/* ================================================================
-   14. MAIN DISPATCH
-   ================================================================ */
-
 const VERIFY_QUICK = [
   { action: 'reload' },
   { action: 'wait', ms: 500 },
@@ -673,7 +593,6 @@ const VERIFY_QUICK = [
 ];
 
 function readStdin() {
-  // readFileSync(0) is Windows-friendly; '/dev/stdin' is not.
   return fs.readFileSync(0, 'utf8');
 }
 

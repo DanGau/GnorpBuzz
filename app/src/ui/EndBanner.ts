@@ -1,7 +1,5 @@
 import type { Game } from '../game/Game';
 
-// Shown when the colony has tethered to the legendary mylar balloon and
-// arrived at the sky flower.
 export class EndBanner {
   readonly el: HTMLDivElement;
 

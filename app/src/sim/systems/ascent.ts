@@ -1,9 +1,6 @@
 import type { GameState } from '../state';
 import { TUNING } from '../state';
 
-// Endgame: after dismissing the legendary artifact, the colony tethers to
-// it and rises. Two phases (launching, ascending) then 'arrived' lights up
-// the EndBanner.
 export function ascentSystem(state: GameState, dtMs: number): void {
   const a = state.ascent;
   if (a.phase === 'none' || a.phase === 'arrived') return;

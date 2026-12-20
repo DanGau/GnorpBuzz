@@ -80,8 +80,6 @@ describe('cell actions', () => {
     const s = createInitialState();
     expect(nextWorkerCost(s, 'forager')).toBe(0);
     expect(nextWorkerCost(s, 'wax-worker')).toBe(0);
-    // Cantor and honey-worker must be paid for from the start so the
-    // player can't soft-lock by filling early cells with non-wax roles.
     expect(nextWorkerCost(s, 'cantor')).toBeGreaterThan(0);
     expect(nextWorkerCost(s, 'honey-worker')).toBeGreaterThan(0);
     expect(assignCell(s, 0, 0, 'forager').ok).toBe(true);
@@ -91,7 +89,7 @@ describe('cell actions', () => {
 
   it('placing a second worker of a role requires wax', () => {
     const s = createInitialState();
-    assignCell(s, 0, 0, 'forager'); // free
+    assignCell(s, 0, 0, 'forager');
     const result = assignCell(s, 0, 1, 'forager');
     expect(result.ok).toBe(false);
     expect(result.reason).toMatch(/wax/);
@@ -120,7 +118,6 @@ describe('cell actions', () => {
     expect(isCellBuyable(s.hive, target.q, target.r)).toBe(true);
     expect(buyCell(s, target.q, target.r).ok).toBe(true);
     expect(cellAt(s.hive, target.q, target.r)?.role).toBeNull();
-    // A ring-1 cell is cheaper than a ring-3 cell.
     expect(cellCost(1, 0)).toBeLessThan(cellCost(3, 0));
     expect(cellCost(1, 0)).toBe(TUNING.CELL_BASE_COST);
   });
@@ -134,7 +131,6 @@ describe('cell actions', () => {
   it('cannot grow the comb past the radius cap', () => {
     const s = createInitialState();
     s.hive.wax = 100000;
-    // Greedily buy every reachable cell.
     for (let i = 0; i < 200; i++) {
       const frontier = buyableCells(s.hive);
       if (frontier.length === 0) break;
@@ -149,12 +145,10 @@ describe('cell actions', () => {
   it('counts same-role neighbors as synergy', () => {
     const s = createInitialState();
     s.hive.wax = 1000;
-    // Starting cells (-1,1) and (0,1) are adjacent to each other.
     assignCell(s, -1, 1, 'forager');
     assignCell(s, 0, 1, 'forager');
     expect(cellSynergy(s.hive, -1, 1)).toBe(1);
     expect(cellSynergy(s.hive, 0, 1)).toBe(1);
-    // A worker with no same-role neighbor has zero synergy.
     assignCell(s, 0, 0, 'cantor');
     expect(cellSynergy(s.hive, 0, 0)).toBe(0);
   });
@@ -162,7 +156,7 @@ describe('cell actions', () => {
   it('honey-worker and wax-worker are placeable after a forager exists', () => {
     const s = createInitialState();
     s.hive.wax = 100;
-    assignCell(s, 0, 0, 'forager'); // free
+    assignCell(s, 0, 0, 'forager');
     expect(assignCell(s, -1, 1, 'honey-worker').ok).toBe(true);
     expect(cellAt(s.hive, -1, 1)?.role).toBe('honey-worker');
     expect(assignCell(s, 0, 1, 'wax-worker').ok).toBe(true);

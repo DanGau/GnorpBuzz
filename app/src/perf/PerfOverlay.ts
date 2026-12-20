@@ -1,7 +1,3 @@
-// Plain HTML overlay for the PerfMonitor. F3 to toggle. Lives outside
-// the Pixi canvas so it can't interact with hit-testing or take frame
-// budget to render.
-
 import type { PerfMonitor } from './PerfMonitor';
 
 export class PerfOverlay {

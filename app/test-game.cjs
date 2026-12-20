@@ -1,11 +1,6 @@
 #!/usr/bin/env node
 'use strict';
 
-/* Integration harness: spawn Vite + Chromium (Playwright), boot the game,
- * confirm window.debug is reachable and the canvas is rendering. Exits 0 on
- * success, non-zero on failure.
- */
-
 const { spawn } = require('child_process');
 const http = require('http');
 const path = require('path');

@@ -22,8 +22,6 @@ export interface ActionResult {
   reason?: string;
 }
 
-// Unlock a new comb cell at the given hex coordinate. Must be on the buyable
-// frontier (adjacent to an existing cell). The cell comes in empty.
 export function buyCell(state: GameState, q: number, r: number): ActionResult {
   const hive = state.hive;
   if (cellAt(hive, q, r)) return { ok: false, reason: 'Cell already unlocked' };
@@ -39,9 +37,6 @@ export function buyCell(state: GameState, q: number, r: number): ActionResult {
   return { ok: true };
 }
 
-// Assign a worker role to an empty unlocked cell. Costs the next worker
-// price for that role. Assignments are permanent — a filled cell cannot be
-// cleared or reassigned, so the player lives with their layout choices.
 export function assignCell(
   state: GameState,
   q: number,
@@ -63,9 +58,6 @@ export function assignCell(
   return { ok: true };
 }
 
-// Dismiss the pending artifact reveal. Advances to the next dig-site tier
-// (with bigger HP), bumps dismissedCount (unlocks the next upgrade tier),
-// and pushes a journal entry into the history.
 export function dismissArtifact(state: GameState): ActionResult {
   const pendingId = state.artifacts.pending;
   if (!pendingId) return { ok: false, reason: 'No pending artifact' };
@@ -79,8 +71,6 @@ export function dismissArtifact(state: GameState): ActionResult {
   state.journal.pending = false;
   state.journal.dismissedCount += 1;
 
-  // Endgame: the legendary artifact triggers ascent instead of advancing
-  // to the next dig site.
   if (spec.tier >= 7) {
     state.digSite.state = 'sealed';
     state.ascent.phase = 'launching';
@@ -88,7 +78,6 @@ export function dismissArtifact(state: GameState): ActionResult {
     return { ok: true };
   }
 
-  // Advance to next dig site tier.
   const nextTier = spec.tier + 1;
   state.digSite.tier = nextTier;
   state.digSite.maxHp = spec.nextSiteMaxHp;
@@ -99,8 +88,6 @@ export function dismissArtifact(state: GameState): ActionResult {
   return { ok: true };
 }
 
-// Kept as an alias for the journal-modal dismiss action so old UI callers
-// still work. Internally identical to dismissArtifact.
 export function dismissJournal(state: GameState): ActionResult {
   return dismissArtifact(state);
 }
@@ -121,7 +108,6 @@ export function buyUpgrade(state: GameState, id: UpgradeId): ActionResult {
   return { ok: true };
 }
 
-// Used by tests/debug to deal direct damage to the dig site without bees.
 export function damageDigSite(state: GameState, amount: number): ActionResult {
   if (state.digSite.state !== 'active') {
     return { ok: false, reason: 'Dig site not active' };
@@ -130,5 +116,4 @@ export function damageDigSite(state: GameState, amount: number): ActionResult {
   return { ok: true };
 }
 
-// Tuning re-export so other modules don't have to dig into state.ts.
 export { TUNING };

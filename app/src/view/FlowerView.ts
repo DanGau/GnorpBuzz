@@ -4,9 +4,6 @@ import type { World } from '../world/World';
 import type { GameState } from '../sim/state';
 import { TUNING } from '../sim/state';
 
-// Renders the goal sky-flower (always visible, gently pulses) and the
-// meadow flowers — bloom / partial / wilted state read from sim.
-
 const PETAL_COLORS = [0xff6fa6, 0xfff066, 0xc066ff, 0xff9966, 0xffaa55];
 
 interface FlowerSprite {
@@ -36,7 +33,6 @@ export class FlowerView {
   update(state: GameState, world: World, dtMs: number): void {
     this.pulse += dtMs / 1000;
 
-    // Reconcile sprite set with world flowers
     for (const flower of world.flowers.values()) {
       let sprite = this.flowerSprites.get(flower.id);
       if (!sprite) {
@@ -46,7 +42,6 @@ export class FlowerView {
         this.flowerSprites.set(flower.id, sprite);
       }
     }
-    // Re-draw each based on current sim state
     for (const sprite of this.flowerSprites.values()) {
       const sim = state.flowers.find((f) => f.id === sprite.id);
       this.drawFlower(sprite, sim);
@@ -70,22 +65,16 @@ export class FlowerView {
     const g = sprite.graphics;
     g.clear();
     const isNectar = sim?.kind === 'nectar';
-    // Sapling phase — render a tiny sprout that gradually grows into a
-    // bloom. growthFrac goes 0 (just planted) → 1 (about to open).
     const growthMs = sim?.growthMs ?? 0;
     if (growthMs > 0) {
       const growthFrac = 1 - Math.min(1, growthMs / TUNING.SAPLING_GROWTH_MS);
-      // Stem rises from the ground as growth progresses.
       const stemH = 2 + growthFrac * 6;
       g.roundRect(sprite.x - 0.8, sprite.y - stemH, 1.6, stemH + 1, 0.6).fill(0x4a7a2a);
-      // Two tiny leaves splay out from the stem at the top.
       const leafR = 1.2 + growthFrac * 1.6;
       g.ellipse(sprite.x - 1.3, sprite.y - stemH + 0.5, leafR, leafR * 0.55)
         .fill(0x6a9c3a);
       g.ellipse(sprite.x + 1.3, sprite.y - stemH + 0.5, leafR, leafR * 0.55)
         .fill(0x6a9c3a);
-      // A closed bud at the top — tints toward the flower's eventual petal
-      // color as growth completes, so the player sees the bloom coming.
       const tier = sim?.tier ?? 1;
       const petalColor = PETAL_COLORS[sprite.hue % PETAL_COLORS.length];
       const budColor = lerpColor(0x6a9c3a, petalColor, growthFrac * 0.7);
@@ -96,8 +85,6 @@ export class FlowerView {
       }
       return;
     }
-    // Nectar flowers wear cool blue/cyan petals; pollen flowers cycle the
-    // warmer palette by hue index.
     const color = isNectar
       ? [0x66c8ff, 0x88a8ff, 0x66ffe0][sprite.hue % 3]
       : PETAL_COLORS[sprite.hue % PETAL_COLORS.length];
@@ -113,8 +100,6 @@ export class FlowerView {
       return;
     }
 
-    // Tier-scaled radius: T2 a touch bigger, T3 noticeably bigger, so the
-    // player can spot a jackpot bloom at a glance.
     const tierScale = tier === 3 ? 1.45 : tier === 2 ? 1.15 : 1.0;
     const petalCount = Math.max(1, Math.min(5, yieldNow));
     const r = (isNectar ? 7 : 6) * tierScale;
@@ -126,11 +111,9 @@ export class FlowerView {
       g.circle(px, py, petalR).fill(color);
     }
     if (isNectar) {
-      // Faint inner glow so nectar flowers feel special.
       g.circle(sprite.x, sprite.y, 6 * tierScale).fill({ color: 0xb0e0ff, alpha: 0.35 });
     }
     if (tier === 3) {
-      // Gold halo on T3 — matches the jackpot drop / sapling glow.
       g.circle(sprite.x, sprite.y, 12).fill({ color: 0xffe890, alpha: 0.18 });
     }
     g.circle(sprite.x, sprite.y, 4 * tierScale).fill(coreColor);
@@ -156,7 +139,6 @@ export class FlowerView {
     g.circle(x, y, baseRadius * 0.55).fill(0xfff8d0);
   }
 
-  // Removed: initFromWorld no longer needed; reconciliation happens in update()
 }
 
 function lerpColor(a: number, b: number, t: number): number {

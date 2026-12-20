@@ -1,9 +1,5 @@
 import type { Game } from '../game/Game';
 
-// A persistent escape hatch for retesting the game. Wipes save state and
-// returns the colony to its starting condition. Two-step confirm (the
-// button asks "Sure?" on first click) so a stray click doesn't nuke a
-// long-running session.
 export class ResetButton {
   readonly el: HTMLButtonElement;
   private armed = false;
@@ -26,9 +22,6 @@ export class ResetButton {
     });
   }
 
-  // Show "Sure?" for a few seconds, then revert if the player doesn't
-  // click again. Prevents an accidentally armed button from sitting hot
-  // forever.
   private arm(): void {
     this.armed = true;
     this.el.classList.add('armed');
@@ -48,6 +41,5 @@ export class ResetButton {
   }
 
   update(): void {
-    // Always visible; no state-driven hide.
   }
 }

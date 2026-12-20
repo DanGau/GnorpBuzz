@@ -1,8 +1,6 @@
 import type { Game } from '../game/Game';
 import { ARTIFACTS } from '../sim/state';
 
-// When an artifact is uncovered we light up a modal: reverent name (large),
-// the real-name subtitle (the joke), then Ada's field-note text.
 export class JournalModal {
   readonly el: HTMLDivElement;
   private titleEl: HTMLHeadingElement;

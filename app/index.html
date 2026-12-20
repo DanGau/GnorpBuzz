@@ -21,7 +21,6 @@
       }
       .resource-bar .icon { font-size: 22px; }
 
-      /* Zoom-out / overview button — shown only while zoomed into the hive. */
       .zoom-out-btn {
         position: absolute;
         top: 64px; left: 16px;
@@ -38,8 +37,6 @@
       .zoom-out-btn:hover { background: rgba(40, 28, 12, 0.92); }
       .zoom-out-btn.hidden { display: none; }
 
-      /* Reset button — top-right corner, always visible. Two-click confirm:
-         first click swaps the label to "Sure?" and tints the button red. */
       .reset-btn {
         position: absolute;
         top: 16px; right: 16px;
@@ -61,7 +58,6 @@
       }
       .reset-btn.armed:hover { background: rgba(150, 40, 25, 0.95); }
 
-      /* Launch button — anchored next to the airplane in world space. */
       .launch-anchor {
         position: absolute;
         transform: translate(-50%, 0);
@@ -93,8 +89,6 @@
         50% { box-shadow: 0 6px 28px rgba(255, 220, 100, 0.7), 0 2px 8px rgba(0, 0, 0, 0.4); }
       }
 
-      /* Anchored above the airplane in world space; visible only when the
-         vessel is selected. Mirrors hive-control panel styling. */
       .vessel-progress {
         position: absolute;
         transform: translate(-50%, -100%);
